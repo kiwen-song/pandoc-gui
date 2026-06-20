@@ -54,3 +54,4 @@ The renderer runs with `nodeIntegration: false` and `contextIsolation: true`. It
 
 - On Windows, *Cancel* sends `SIGKILL` directly to pandoc — `SIGTERM` is often ignored.
 - Shell metacharacters in the *Extra arguments* field are passed **literally** to pandoc. Quote paths that contain spaces (`--css="C:\Users\Me\my style.css"`).
+# pandoc-gui
