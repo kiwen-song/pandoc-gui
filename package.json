@@ -1,0 +1,50 @@
+{
+  "name": "pandoc-gui",
+  "version": "1.0.0",
+  "description": "A graphical interface for pandoc — convert between all supported formats.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --enable-logging",
+    "build": "electron-builder --win portable",
+    "build:dir": "electron-builder --win dir"
+  },
+  "build": {
+    "appId": "com.pandoc-gui.app",
+    "productName": "Pandoc GUI",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "bin",
+        "to": "bin"
+      }
+    ],
+    "win": {
+      "target": "portable",
+      "icon": null
+    }
+  },
+  "keywords": [
+    "pandoc",
+    "gui",
+    "document",
+    "converter",
+    "markdown",
+    "docx",
+    "pdf",
+    "epub"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^32.2.0",
+    "electron-builder": "^26.15.3"
+  }
+}

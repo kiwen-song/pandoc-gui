@@ -1,0 +1,95 @@
+/* -----------------------------------------------------------------
+ * Pandoc GUI — Bootstrap 5 theme patch.
+ * Default Bootstrap look, slightly tightened to feel closer to
+ * DOMjudge's compact admin UI.
+ * ----------------------------------------------------------------- */
+
+html, body { height: 100%; }
+body {
+  font-size: 13.5px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+               "Helvetica Neue", Arial, sans-serif;
+  /* keep content from being pushed off-screen on small windows */
+  overflow-x: hidden;
+}
+
+main { min-height: 0; }
+
+/* ---------- Card / panel tightening ---------- */
+.card { border-color: #d9d9d9; }
+.card-header { border-bottom-color: #e5e5e5; }
+.card-footer { border-top-color: #e5e5e5; }
+.card-body { padding: 1rem; }
+
+/* ---------- Tabs: smaller, no heavy border-bottom ---------- */
+.nav-tabs { border-bottom: 1px solid #dee2e6; }
+.nav-tabs .nav-link {
+  font-size: 13px;
+  padding: 0.4rem 0.85rem;
+  color: #495057;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+}
+.nav-tabs .nav-link:hover { color: #0d6efd; border-bottom-color: #b6d4fe; }
+.nav-tabs .nav-link.active {
+  color: #0d6efd;
+  background: transparent;
+  border-bottom-color: #0d6efd;
+  font-weight: 600;
+}
+.tab-content { padding-top: 1rem !important; }
+
+/* ---------- Form controls: bootstrap defaults are fine; nudge the focus color ---------- */
+.form-control:focus, .form-select:focus {
+  border-color: #86b7fe;
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+}
+
+/* ---------- Recent files pills ---------- */
+.recent-list .btn { font-size: 11px; }
+
+/* ---------- Log panel (DOMjudge-style monospace console) ---------- */
+.log {
+  height: 420px;
+  overflow: auto;
+  padding: 12px 14px;
+  background: #1e1e1e;
+  color: #d4d4d4;
+  font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", Menlo, monospace;
+  font-size: 12.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  border-bottom-left-radius: 0.375rem;
+  border-bottom-right-radius: 0.375rem;
+}
+.log .cmd      { color: #569cd6; }   /* pandoc command line */
+.log .stdout   { color: #d4d4d4; }
+.log .stderr   { color: #f48771; }
+.log .error    { color: #f48771; font-weight: 600; }
+.log .success  { color: #6a9955; font-weight: 600; }
+.log .info     { color: #9cdcfe; }
+
+/* ---------- Status badge color variants ---------- */
+.status-running { background-color: #fd7e14 !important; }   /* orange = working */
+.status-success { background-color: #198754 !important; }   /* green */
+.status-failed  { background-color: #dc3545 !important; }   /* red */
+
+/* ---------- Scrollbars (subtle, light theme) ---------- */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: #0d6efd; }
+.log::-webkit-scrollbar-thumb { background: #444; }
+.log::-webkit-scrollbar-thumb:hover { background: #0d6efd; }
+
+/* ---------- Make the whole left card fill the viewport height ---------- */
+@media (min-width: 992px) {
+  .col-lg-7 > .card, .col-lg-5 > .card { height: calc(100vh - 96px); display: flex; flex-direction: column; }
+  .col-lg-5 .log { flex: 1 1 auto; height: auto; }
+  .col-lg-7 .tab-content { overflow-y: auto; }
+}
+
+/* ---------- Drag-over highlight on input ---------- */
+.is-drag { border-color: #0d6efd !important; box-shadow: 0 0 0 0.2rem rgba(13,110,253,0.25) !important; }

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; script-src 'self' https://cdn.jsdelivr.net;" />
+  <title>Pandoc GUI</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-light">
+
+  <!-- ============ Top navbar (DOMjudge-style: dark + compact) ============ -->
+  <nav class="navbar navbar-dark bg-dark py-2 px-3 border-bottom border-secondary">
+    <div class="d-flex align-items-center">
+      <span class="navbar-brand mb-0 h6 d-flex align-items-center gap-2">
+        <span class="badge bg-primary">P</span>
+        <span class="fw-semibold">Pandoc GUI</span>
+      </span>
+      <span id="pandoc-version" class="badge bg-secondary ms-2">detecting…</span>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <button id="btn-clear-log" class="btn btn-sm btn-outline-light" title="Clear the log panel">Clear log</button>
+      <a href="https://pandoc.org/MANUAL.html" target="_blank" rel="noopener" class="btn btn-sm btn-outline-light">Manual ↗</a>
+    </div>
+  </nav>
+
+  <main class="container-fluid p-3">
+    <div class="row g-3">
+
+      <!-- ============ LEFT: format + options ============ -->
+      <div class="col-lg-7">
+        <div class="card shadow-sm">
+          <div class="card-body p-0">
+
+            <ul class="nav nav-tabs px-3 pt-2" id="opt-tabs" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-convert" type="button">Conversion</button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-metadata" type="button">Metadata</button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-options" type="button">Options</button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-extra" type="button">Extra args</button>
+              </li>
+            </ul>
+
+            <div class="tab-content p-3">
+
+              <!-- ===== Tab: Conversion ===== -->
+              <div class="tab-pane fade show active" id="tab-convert">
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold text-secondary">Input file</label>
+                  <div class="input-group input-group-sm">
+                    <input type="text" id="input-path" class="form-control" placeholder="No file selected" readonly />
+                    <button id="btn-pick-input" class="btn btn-outline-primary">Browse…</button>
+                  </div>
+                  <div id="input-recent" class="mt-2 d-none">
+                    <span class="text-muted small me-1">Recent:</span>
+                    <div class="d-inline-flex flex-wrap gap-1 recent-list"></div>
+                  </div>
+                </div>
+
+                <div class="row g-2 mb-3">
+                  <div class="col-md-6">
+                    <label for="from-format" class="form-label small fw-semibold text-secondary">From format</label>
+                    <select id="from-format" class="form-select form-select-sm"></select>
+                    <small class="form-text text-muted">Auto-detected from the file extension.</small>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="to-format" class="form-label small fw-semibold text-secondary">To format</label>
+                    <select id="to-format" class="form-select form-select-sm"></select>
+                  </div>
+                </div>
+
+                <div id="pdf-engine-field" class="mb-3 d-none">
+                  <label for="pdf-engine" class="form-label small fw-semibold text-secondary">PDF engine</label>
+                  <select id="pdf-engine" class="form-select form-select-sm">
+                    <option value="pdflatex">pdflatex</option>
+                    <option value="xelatex">xelatex</option>
+                    <option value="lualatex">lualatex</option>
+                    <option value="wkhtmltopdf">wkhtmltopdf</option>
+                    <option value="weasyprint">weasyprint</option>
+                    <option value="context">context</option>
+                    <option value="tectonic">tectonic</option>
+                  </select>
+                </div>
+
+                <div class="mb-0">
+                  <label class="form-label small fw-semibold text-secondary">Output file</label>
+                  <div class="input-group input-group-sm">
+                    <input type="text" id="output-path" class="form-control" placeholder="Will be suggested from the input name" readonly />
+                    <button id="btn-pick-output" class="btn btn-outline-primary">Save as…</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ===== Tab: Metadata ===== -->
+              <div class="tab-pane fade" id="tab-metadata">
+                <div class="row g-2">
+                  <div class="col-md-6 mb-2">
+                    <label for="meta-title" class="form-label small fw-semibold text-secondary">Title</label>
+                    <input type="text" id="meta-title" class="form-control form-control-sm" placeholder="(optional)" />
+                  </div>
+                  <div class="col-md-6 mb-2">
+                    <label for="meta-author" class="form-label small fw-semibold text-secondary">Author</label>
+                    <input type="text" id="meta-author" class="form-control form-control-sm" placeholder="(optional)" />
+                  </div>
+                  <div class="col-md-6 mb-2">
+                    <label for="meta-date" class="form-label small fw-semibold text-secondary">Date</label>
+                    <input type="text" id="meta-date" class="form-control form-control-sm" placeholder="(optional, e.g. 2026-06-16)" />
+                  </div>
+                  <div class="col-md-6 mb-2">
+                    <label for="meta-lang" class="form-label small fw-semibold text-secondary">Language</label>
+                    <input type="text" id="meta-lang" class="form-control form-control-sm" placeholder="(e.g. en-US)" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- ===== Tab: Document options ===== -->
+              <div class="tab-pane fade" id="tab-options">
+                <div class="row g-2">
+                  <div class="col-md-6">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="opt-standalone" checked />
+                      <label class="form-check-label" for="opt-standalone">Standalone document <small class="text-muted">(-s)</small></label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="opt-toc" />
+                      <label class="form-check-label" for="opt-toc">Table of contents <small class="text-muted">(--toc)</small></label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="opt-numbers" />
+                      <label class="form-check-label" for="opt-numbers">Numbered sections</label>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="opt-bibliography" />
+                      <label class="form-check-label" for="opt-bibliography">Bibliography</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="opt-cites" />
+                      <label class="form-check-label" for="opt-cites">Process citations <small class="text-muted">(--citeproc)</small></label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="opt-strict" />
+                      <label class="form-check-label" for="opt-strict">Strict mode</label>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="bib-field" class="mt-3 d-none">
+                  <label for="opt-bib-file" class="form-label small fw-semibold text-secondary">Bibliography file (.bib / .yaml / .json)</label>
+                  <div class="input-group input-group-sm">
+                    <input type="text" id="opt-bib-file" class="form-control" readonly placeholder="(optional)" />
+                    <button id="btn-pick-bib" class="btn btn-outline-primary">Browse…</button>
+                  </div>
+                </div>
+                <div id="csl-field" class="mt-3 d-none">
+                  <label for="opt-csl-file" class="form-label small fw-semibold text-secondary">Citation style (.csl)</label>
+                  <div class="input-group input-group-sm">
+                    <input type="text" id="opt-csl-file" class="form-control" readonly placeholder="(optional)" />
+                    <button id="btn-pick-csl" class="btn btn-outline-primary">Browse…</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ===== Tab: Extra args ===== -->
+              <div class="tab-pane fade" id="tab-extra">
+                <label for="extra-args" class="form-label small fw-semibold text-secondary">Extra pandoc arguments</label>
+                <textarea id="extra-args" class="form-control form-control-sm font-monospace" rows="5"
+                          placeholder="e.g. --css=style.css  --highlight-style=tango  -V geometry:margin=1in"></textarea>
+                <small class="form-text text-muted">Passed verbatim. Quote values that contain spaces: <code>--css="my style.css"</code>.</small>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ RIGHT: log + actions ============ -->
+      <div class="col-lg-5">
+        <div class="card shadow-sm">
+          <div class="card-header bg-white py-2 d-flex align-items-center">
+            <button id="btn-run" class="btn btn-primary">Convert</button>
+            <button id="btn-cancel" class="btn btn-outline-danger ms-2" disabled>Cancel</button>
+            <span id="status" class="badge bg-secondary ms-auto">Ready</span>
+          </div>
+          <div class="card-body p-0">
+            <pre id="log" class="log m-0" aria-live="polite"></pre>
+          </div>
+          <div class="card-footer bg-white py-2 d-flex justify-content-between align-items-center small text-muted">
+            <span id="log-summary">No output yet.</span>
+            <button id="btn-reveal" class="btn btn-link btn-sm p-0" disabled>Reveal output ↗</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Bootstrap bundle (Popper for tab dropdowns if added later). -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
